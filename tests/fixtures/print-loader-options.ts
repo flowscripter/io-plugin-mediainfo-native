@@ -6,7 +6,7 @@ Bun.plugin({
       exports: {
         loadLibrary: async (_name: string, _symbols: unknown, options: unknown) => {
           console.log(JSON.stringify(options));
-          return { symbols: { add: () => 4 } };
+          return { symbols: {} };
         },
       },
     }));

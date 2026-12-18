@@ -5,7 +5,7 @@ import path from "node:path";
 import { suffix } from "bun:ffi";
 import packageJson from "../package.json";
 
-const libName = "flowscripter_template_bun_rust_library";
+const libName = "flowscripter_io_plugin_mediainfo_native";
 const fileName = suffix === "dll" ? `${libName}.dll` : `lib${libName}.${suffix}`;
 const releaseBuild = path.join(import.meta.dir, "..", "target", "release", fileName);
 
@@ -19,7 +19,7 @@ afterEach(async () => {
 });
 
 async function loadInstalled(folderVersion: string, expectedVersion: string) {
-  installDir = await mkdtemp(path.join(os.tmpdir(), "template-bun-rust-library-"));
+  installDir = await mkdtemp(path.join(os.tmpdir(), "io-plugin-mediainfo-native-"));
   const folder = path.join(installDir, libName, folderVersion);
   await mkdir(folder, { recursive: true });
   await copyFile(releaseBuild, path.join(folder, fileName));
@@ -46,7 +46,7 @@ describe("Version Tests", () => {
     const result = await loadInstalled(packageJson.version, packageJson.version);
 
     expect(result.exitCode).toBe(0);
-    expect(result.stdout.trim()).toBe("4");
+    expect(result.stdout.trim()).toBe("handle");
   });
 
   test("rejects an installed copy whose version() does not match", async () => {

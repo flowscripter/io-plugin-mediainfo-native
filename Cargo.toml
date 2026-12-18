@@ -1,15 +1,18 @@
 [package]
-name = "flowscripter_template_bun_rust_library"
-version = "1.4.1"
+name = "flowscripter_io_plugin_mediainfo_native"
+version = "0.0.0"
 edition = "2021"
-description = "Project template for a Rust library with Bun FFI bindings"
+description = "MediaInfo command for dynamic-cli-framework CLIs, backed by a built-in libmediainfo over Bun FFI"
 homepage = "https://github.com/flowscripter"
-license = "MIT"
-repository = "https://github.com/flowscripter/template-bun-rust-library"
-exclude = [".github/"]
+license = "MIT AND BSD-2-Clause AND Zlib"
+repository = "https://github.com/flowscripter/io-plugin-mediainfo-native"
+exclude = [".github/", "tests/fixtures/"]
 
 [lib]
 crate-type = ["cdylib", "lib"]
 
 [dependencies]
-flowscripter_template_rust_library = "1.1.48"
+libz-sys = { version = "1", default-features = false, features = ["static", "libc"] }
+
+[build-dependencies]
+cc = { version = "1", features = ["parallel"] }

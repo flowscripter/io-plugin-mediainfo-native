@@ -1,20 +1,21 @@
 {
-  "name": "@flowscripter/template-bun-rust-library",
-  "version": "1.4.1",
-  "description": "Project template for a Rust library with Bun FFI bindings",
+  "name": "@flowscripter/io-plugin-mediainfo-native",
+  "version": "0.0.0",
+  "description": "MediaInfo command for dynamic-cli-framework CLIs, backed by a built-in libmediainfo over Bun FFI",
   "keywords": [
     "bun",
-    "example",
+    "cli",
+    "dynamic-cli-framework",
     "ffi",
-    "library",
-    "rust",
-    "template"
+    "mediainfo",
+    "plugin",
+    "rust"
   ],
-  "homepage": "https://github.com/flowscripter/template-bun-rust-library#readme",
+  "homepage": "https://github.com/flowscripter/io-plugin-mediainfo-native#readme",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/flowscripter/template-bun-rust-library.git"
+    "url": "git+https://github.com/flowscripter/io-plugin-mediainfo-native.git"
   },
   "files": [
     "dist",
@@ -44,14 +45,22 @@
     "@flowscripter/bun-ffi-loader": "^1.4.0"
   },
   "devDependencies": {
+    "@flowscripter/dynamic-cli-framework": "^12.4.0",
+    "@flowscripter/dynamic-cli-framework-api": "^5.2.3",
     "@types/bun": "^1.4.5",
     "oxfmt": "0.79.0",
     "oxlint": "1.94.0"
   },
   "peerDependencies": {
+    "@flowscripter/dynamic-cli-framework-api": "*",
     "typescript": "^7.0.2"
   },
-  "ffiLibBaseUri": "https://github.com/flowscripter/template-bun-rust-library/releases/download/v1.4.1",
+  "dynamic-cli-framework": {
+    "extensionPoints": [
+      "DYNAMIC_CLI_FRAMEWORK_COMMAND_FACTORY"
+    ]
+  },
+  "ffiLibBaseUri": "https://github.com/flowscripter/io-plugin-mediainfo-native/releases/download/v0.0.0",
   "typedocOptions": {
     "readme": "none",
     "exclude": [

@@ -49,17 +49,21 @@ pub extern "C" fn mediainfo_new() -> *mut c_void {
 }
 
 /// Frees a handle from [`mediainfo_new`]. A null handle is ignored.
+///
+/// # Safety
+/// `handle` must be null or a live handle from [`mediainfo_new`].
 #[no_mangle]
-pub extern "C" fn mediainfo_delete(handle: *mut c_void) {
+pub unsafe extern "C" fn mediainfo_delete(handle: *mut c_void) {
     if !handle.is_null() {
-        unsafe { MediaInfoA_Delete(handle) }
+        MediaInfoA_Delete(handle)
     }
 }
 
 /// Sets a MediaInfo option and returns its answer, valid until the next call on this handle.
 ///
 /// # Safety
-/// `option` and `value` must be valid NUL-terminated UTF-8 strings.
+/// `handle` must be null or a live handle from [`mediainfo_new`], and `option` and `value`
+/// must be valid NUL-terminated UTF-8 strings.
 #[no_mangle]
 pub unsafe extern "C" fn mediainfo_option(
     handle: *mut c_void,
@@ -74,8 +78,11 @@ pub unsafe extern "C" fn mediainfo_option(
 
 /// Starts (or, after a seek, restarts) buffer parsing of a file of `file_size` bytes at
 /// `file_offset`.
+///
+/// # Safety
+/// `handle` must be null or a live handle from [`mediainfo_new`].
 #[no_mangle]
-pub extern "C" fn mediainfo_open_buffer_init(
+pub unsafe extern "C" fn mediainfo_open_buffer_init(
     handle: *mut c_void,
     file_size: u64,
     file_offset: u64,
@@ -83,13 +90,14 @@ pub extern "C" fn mediainfo_open_buffer_init(
     if handle.is_null() {
         return 0;
     }
-    unsafe { MediaInfo_Open_Buffer_Init(handle, file_size, file_offset) }
+    MediaInfo_Open_Buffer_Init(handle, file_size, file_offset)
 }
 
 /// Pushes `size` bytes and returns MediaInfo's status bits (`0x08` means finished).
 ///
 /// # Safety
-/// `buffer` must point to `size` readable bytes.
+/// `handle` must be null or a live handle from [`mediainfo_new`], and `buffer` must point to
+/// `size` readable bytes.
 #[no_mangle]
 pub unsafe extern "C" fn mediainfo_open_buffer_continue(
     handle: *mut c_void,
@@ -103,30 +111,39 @@ pub unsafe extern "C" fn mediainfo_open_buffer_continue(
 }
 
 /// Returns the file offset MediaInfo wants next, or [`NO_SEEK`] to keep reading in order.
+///
+/// # Safety
+/// `handle` must be null or a live handle from [`mediainfo_new`].
 #[no_mangle]
-pub extern "C" fn mediainfo_open_buffer_continue_goto_get(handle: *mut c_void) -> u64 {
+pub unsafe extern "C" fn mediainfo_open_buffer_continue_goto_get(handle: *mut c_void) -> u64 {
     if handle.is_null() {
         return NO_SEEK;
     }
-    unsafe { MediaInfo_Open_Buffer_Continue_GoTo_Get(handle) }
+    MediaInfo_Open_Buffer_Continue_GoTo_Get(handle)
 }
 
 /// Ends buffer parsing.
+///
+/// # Safety
+/// `handle` must be null or a live handle from [`mediainfo_new`].
 #[no_mangle]
-pub extern "C" fn mediainfo_open_buffer_finalize(handle: *mut c_void) -> usize {
+pub unsafe extern "C" fn mediainfo_open_buffer_finalize(handle: *mut c_void) -> usize {
     if handle.is_null() {
         return 0;
     }
-    unsafe { MediaInfo_Open_Buffer_Finalize(handle) }
+    MediaInfo_Open_Buffer_Finalize(handle)
 }
 
 /// Returns the JSON report, valid until the next call on this handle.
+///
+/// # Safety
+/// `handle` must be null or a live handle from [`mediainfo_new`].
 #[no_mangle]
-pub extern "C" fn mediainfo_inform(handle: *mut c_void) -> *const c_char {
+pub unsafe extern "C" fn mediainfo_inform(handle: *mut c_void) -> *const c_char {
     if handle.is_null() {
         return ptr::null();
     }
-    unsafe { MediaInfoA_Inform(handle, 0) }
+    MediaInfoA_Inform(handle, 0)
 }
 
 /// Returns this library's crate version as a static NUL-terminated string.
@@ -151,19 +168,20 @@ mod tests {
 
     #[test]
     fn null_handle_is_ignored() {
-        mediainfo_delete(ptr::null_mut());
-        assert_eq!(0, mediainfo_open_buffer_init(ptr::null_mut(), 1, 0));
-        assert_eq!(
-            NO_SEEK,
-            mediainfo_open_buffer_continue_goto_get(ptr::null_mut())
-        );
-        assert_eq!(0, mediainfo_open_buffer_finalize(ptr::null_mut()));
-        assert!(mediainfo_inform(ptr::null_mut()).is_null());
-        assert!(unsafe {
-            mediainfo_option(ptr::null_mut(), c"a".as_ptr(), c"b".as_ptr()).is_null()
-        });
-        assert_eq!(0, unsafe {
-            mediainfo_open_buffer_continue(ptr::null_mut(), ptr::null(), 0)
-        });
+        unsafe {
+            mediainfo_delete(ptr::null_mut());
+            assert_eq!(0, mediainfo_open_buffer_init(ptr::null_mut(), 1, 0));
+            assert_eq!(
+                NO_SEEK,
+                mediainfo_open_buffer_continue_goto_get(ptr::null_mut())
+            );
+            assert_eq!(0, mediainfo_open_buffer_finalize(ptr::null_mut()));
+            assert!(mediainfo_inform(ptr::null_mut()).is_null());
+            assert!(mediainfo_option(ptr::null_mut(), c"a".as_ptr(), c"b".as_ptr()).is_null());
+            assert_eq!(
+                0,
+                mediainfo_open_buffer_continue(ptr::null_mut(), ptr::null(), 0)
+            );
+        }
     }
 }

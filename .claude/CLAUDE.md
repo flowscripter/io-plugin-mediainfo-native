@@ -4,43 +4,38 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Project template for a Rust library with Bun FFI bindings (`@flowscripter/template-bun-rust-library`). Demonstrates how to build a native Rust library and expose it to TypeScript/Bun via FFI.
+`@flowscripter/io-plugin-mediainfo-native`: a dynamic-cli-framework plugin providing a `mediainfo --location <location>` command, backed by libmediainfo compiled from pinned upstream source archives into this repo's Rust cdylib and called over Bun FFI. Repo type `bun-rust-library` (created from `template-bun-rust-library`). Work is tracked in flowscripter/pluggable-io-framework#66 (part 7 of #20).
 
 ## Commands
 
 ```bash
-# Install
 bun install
-
-# Test
-cargo test
-cargo build --release && bun test
-
-# Format
-bunx oxfmt
+cargo build --release          # first build compiles libmediainfo, a few minutes
+cargo test --release
+bun test                       # needs the target/release build
+bunx oxfmt                     # format (check: bunx oxfmt --check)
 cargo fmt
-
-# Lint
 bunx oxlint index.ts src/ tests/
-
-# Generate HTML API Documentation
-bunx typedoc --readme none index.ts
+cargo clippy --release --all-targets
+bunx tsc --noEmit -p tsconfig.json && bun run build
 ```
 
 ## Architecture
 
-- `index.ts` -- public entry point, re-exports from `src/lib.ts`
-- `src/lib.ts` -- TypeScript bindings; loads the compiled Rust shared library with `loadLibrary` from `@flowscripter/bun-ffi-loader` (lookup order: `target/release` inside this package, passed as an absolute `releaseDir` via `import.meta.dir`, `~/.flowscripter/lib/<libName>/<version>/`, download from `package.json` `ffiLibBaseUri`) with `verifySha256: true` and `version: packageJson.version` (installs per version, removes other installed versions after a download, and checks an installed copy's `version()` against the package version), so a download is checked against the `<asset>.shasum` the release workflow publishes next to each asset; the installed copy is then trusted via a `.verified` stat stamp (size, mtime, inode) and hashed again only when the stamp is missing or differs (the `target/release` build is not verified). Do not add a local copy of the lookup/download/`dlopen` code; change the loader package instead
-- `src/lib.rs` -- Rust library source; exposes `add` and `version` via `#[no_mangle]` for FFI. `version()` takes no arguments and returns a pointer to the static NUL-terminated `CARGO_PKG_VERSION` string; the loader calls it to check installed copies, so every library made from this template must keep it
-- `tests/world_test.ts` -- Bun test suite for the TypeScript bindings (loads the real library from `target/release`)
-- `tests/loader_options_test.ts` -- checks the options `src/lib.ts` passes to `loadLibrary`, by running `tests/fixtures/print-loader-options.ts` in a subprocess that swaps the loader for a stub with `Bun.plugin`
-- `tests/version_test.ts` -- copies the `target/release` build into a temp install folder and loads it through the real loader in a subprocess (`tests/fixtures/load-installed.ts`), checking a matching `version()` loads and a mismatch throws
-- `tests/integration_test.rs` -- Rust integration tests
-- `Cargo.toml` -- Rust crate definition (crate-type = `cdylib` for FFI)
-- `tsconfig.json` -- TypeScript config; includes `"types": ["bun", "node"]` in compilerOptions
+- `third-party/versions.toml` -- version, URL template (`{version}`), SHA-256 and archive root of MediaInfoLib 26.01, ZenLib 0.4.41 and zlib 1.4. No upstream source is committed. To bump: change version + sha256 (`curl -sL <url> | sha256sum`); for MediaInfoLib/ZenLib also diff `third-party/sources.txt` against the new CMake lists and regenerate the test JSON.
+- `build.rs` -- downloads each archive with `curl` into `OUT_DIR/third-party`, panics on a checksum mismatch, unpacks with `flate2`/`tar` (a `<name>-<version>.done` file holding the hash skips both on rebuilds). Compiles `third-party/sources.txt` (each line starts with its versions.toml table name) with `cc`, C++11 (newer standards reject `File_Dat.cpp`), no libcurl/libmms/Graphviz; then zlib's non-gz sources as `mediainfo_zlib`, compiled last so it follows libmediainfo on the link line. See `design/adr/0001-fetch-pinned-libmediainfo-sources.md`.
+- `src/lib.rs` -- `mediainfo_*` C exports wrapping `MediaInfoA_*` (UTF-8 via the global `CharSet` option) and `MediaInfo_Open_Buffer_*`, plus `version()` which the loader checks against the package version.
+- `src/lib.ts` -- loads the library with `@flowscripter/bun-ffi-loader` (`verifySha256`, `version`, `releaseDir` = `target/release`); `analyse(source: RangeSource, { chunkSize, onDebug })` drives the buffer loop (read, `Open_Buffer_Continue`, status bit `0x08` = finished, `GoTo_Get` != u64 max = seek and re-`Open_Buffer_Init` at that offset) and returns parsed JSON. It sets `File_FileName` from `source.name` (gives `@ref` and `FileExtension`) and adds `File_Modified_Date(_Local)` from `source.lastModified`, which makes the output equal the CLI's.
+- `src/location/toFileSource.ts` -- `--location` is a path or `file:` URL; other schemes are rejected (s3 through `io-plugin-s3` and the range cache decorator is the follow-up PR for #66, after pluggable-io-framework#61, io-plugin-s3#41 and flowscripter-io-cli#87 are released).
+- `src/command/MediainfoCommand.ts` -- prints `JSON.stringify(report, null, 2)`; diagnostics go to `printerService.debug`.
+- `src/plugin.ts` / `index.ts` -- `createCLIPlugin({ commandFactory })`; `package.json` declares the `DYNAMIC_CLI_FRAMEWORK_COMMAND_FACTORY` extension point. `index.ts` also exports `analyse`, `toFileSource` and friends.
 
-The Rust library must be built with `cargo build --release` before running `bun test`, as the FFI binding loads the compiled artifact at runtime.
+## Tests
+
+- `tests/fixtures/media/sample.{mp4,mkv}` are ffmpeg-generated; `<sample>.json` is `mediainfo --Output=JSON <sample>` from the 26.01 CLI (run in that folder). `tests/media.ts` swaps in a fixed modification date. If a `mediainfo` CLI of the pinned version is on PATH a live comparison runs too.
+- `tests/plugin.test.ts` runs the command through `launchSingleCommandCLI` (`tests/fixtures/cli.ts`) to check exit codes.
+- `tests/version_test.ts` / `tests/loader_options_test.ts` are the template's loader checks, adapted.
 
 ## Coverage
 
-CI reports Bun line coverage (`coverage/lcov.info`) with the in-house coverage step from `flowscripter/.github`; Rust code is not included. The validate workflow passes no thresholds, so the org default (80% total and patch) applies, and repos made from this template inherit it. Keep Bun coverage at or above 80% (`bun test --coverage`). Badges are served from the orphan `badges` branch, written by the release workflow.
+CI reports Bun line coverage only (org default 80% total and patch). Rust is not included.

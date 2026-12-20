@@ -1,33 +1,44 @@
-# template-bun-rust-library
+# io-plugin-mediainfo-native
 
-[![version](https://raw.githubusercontent.com/flowscripter/template-bun-rust-library/badges/version.svg)](https://github.com/flowscripter/template-bun-rust-library/releases)
-[![build](https://github.com/flowscripter/template-bun-rust-library/actions/workflows/release-bun-rust-library.yml/badge.svg?branch=main)](https://github.com/flowscripter/template-bun-rust-library/actions/workflows/release-bun-rust-library.yml?query=branch%3Amain+is%3Asuccess)
-[![coverage](https://raw.githubusercontent.com/flowscripter/template-bun-rust-library/badges/coverage.svg)](https://github.com/flowscripter/template-bun-rust-library/blob/badges/coverage.md)
-[![docs](https://raw.githubusercontent.com/flowscripter/template-bun-rust-library/badges/docs.svg)](https://flowscripter.github.io/template-bun-rust-library/index.html)
-[![rust doc](https://img.shields.io/docsrs/flowscripter_template_bun_rust_library)](https://docs.rs/flowscripter_template_bun_rust_library)
-[![license](https://raw.githubusercontent.com/flowscripter/template-bun-rust-library/badges/license.svg)](https://github.com/flowscripter/template-bun-rust-library/blob/main/LICENSE)
+[![version](https://raw.githubusercontent.com/flowscripter/io-plugin-mediainfo-native/badges/version.svg)](https://github.com/flowscripter/io-plugin-mediainfo-native/releases)
+[![build](https://github.com/flowscripter/io-plugin-mediainfo-native/actions/workflows/release-bun-rust-library.yml/badge.svg?branch=main)](https://github.com/flowscripter/io-plugin-mediainfo-native/actions/workflows/release-bun-rust-library.yml?query=branch%3Amain+is%3Asuccess)
+[![coverage](https://raw.githubusercontent.com/flowscripter/io-plugin-mediainfo-native/badges/coverage.svg)](https://github.com/flowscripter/io-plugin-mediainfo-native/blob/badges/coverage.md)
+[![docs](https://raw.githubusercontent.com/flowscripter/io-plugin-mediainfo-native/badges/docs.svg)](https://flowscripter.github.io/io-plugin-mediainfo-native/index.html)
+[![rust doc](https://img.shields.io/docsrs/flowscripter_io_plugin_mediainfo_native)](https://docs.rs/flowscripter_io_plugin_mediainfo_native)
+[![license](https://raw.githubusercontent.com/flowscripter/io-plugin-mediainfo-native/badges/license.svg)](https://github.com/flowscripter/io-plugin-mediainfo-native/blob/main/LICENSE)
 
-> Project template for a Rust library with Bun FFI bindings
+> MediaInfo command for [dynamic-cli-framework](https://github.com/flowscripter/dynamic-cli-framework) CLIs, backed by a built-in libmediainfo over Bun FFI
 
-## Template Usage
+## Key Features
 
-Create a new Bun project using this as a template:
-
-`bun create @flowscripter/template-bun-rust-library`
+- `mediainfo --location <location>` prints the same JSON as `mediainfo --Output=JSON <file>` from the MediaInfo CLI of the same libmediainfo version, pretty-printed through the printer service. No `mediainfo` binary is needed.
+- libmediainfo (MediaInfoLib 26.01 and ZenLib 0.4.41) and zlib 1.4 are compiled from pinned upstream source archives into this package's Rust library, and shipped like any other flowscripter native library.
+- libmediainfo is driven through its buffer API (`Open_Buffer_Init`, `Open_Buffer_Continue`, `Open_Buffer_Continue_GoTo_Get`), so only the ranges it asks for are read. A file with its index at the end, such as most MP4s, costs a few reads rather than the whole file.
+- At debug level the command prints each read, each seek libmediainfo asks for and each change in its status bits.
 
 ## Bun Module Usage
 
-Add the module:
+Add the plugin to a CLI that loads dynamic-cli-framework plugins, for example:
 
-`bun add @flowscripter/template-bun-rust-library`
+`flowscripter-io-cli plugin:add @flowscripter/io-plugin-mediainfo-native`
 
-Use the module:
+Then:
+
+`flowscripter-io-cli mediainfo --location ./video.mp4`
+
+`--location` is a local path or a `file:` URL. Other locations, such as `s3:`, are rejected for now. A missing or unreadable location exits non-zero with an error naming it.
+
+The report matches the CLI's, including `@ref` (the path as given, or the path of a `file:` URL) and `File_Modified_Date` / `File_Modified_Date_Local`, which the plugin adds from the file's modification time because the buffer API can't see the file system. `File_Created_Date`, which the MediaInfo CLI reports only on some platforms, is not reported.
+
+The analysis is also available as a library:
 
 ```typescript
-import { world } from "@flowscripter/template-bun-rust-library";
+import { analyse, toFileSource } from "@flowscripter/io-plugin-mediainfo-native";
 
-world();
+const report = await analyse(await toFileSource("./video.mp4"));
 ```
+
+`analyse` takes any `RangeSource` (a size and a `readRange(start, end)`), so it can read from any random-access source.
 
 ## Development
 
@@ -35,58 +46,49 @@ Install dependencies:
 
 `bun install`
 
-Build (produces `dist/` for Node.js and TypeScript consumers; Bun uses raw source directly):
+Build (the first native build compiles libmediainfo and takes a few minutes):
+
+`cargo build --release`
 
 `bun run build`
 
 Test:
 
-`cargo test`
+`cargo test --release`
 
-`cargo build --release && bun test`
+`bun test`
 
 Format:
 
 `bunx oxfmt`
 
+`cargo fmt`
+
 Lint:
 
-`cargo fmt && bunx oxlint index.ts src/ tests/`
+`bunx oxlint index.ts src/ tests/`
+
+`cargo clippy --release --all-targets`
 
 Generate HTML API Documentation:
 
 `bunx typedoc index.ts`
 
+The media samples in `tests/fixtures/media` were made with ffmpeg, and each `<sample>.json` next to them is `mediainfo --Output=JSON <sample>` from the MediaInfo 26.01 CLI. When the pinned libmediainfo is updated, regenerate them with the matching CLI version. If a `mediainfo` CLI of the pinned version is on `PATH`, the tests also compare against it directly.
+
 ## Documentation
-
-### Overview
-
-Sample mermaid diagram to test rendering in markdown:
-
-```mermaid
-classDiagram
-    Foo <|-- Bar
-```
 
 ### Native Library Loading
 
-`src/lib.ts` opens the compiled Rust library with `loadLibrary` from [@flowscripter/bun-ffi-loader](https://github.com/flowscripter/bun-ffi-loader), passing the `ffiLibBaseUri` from `package.json` as `baseUri`, the `version` from `package.json` as `version`, and this package's own `target/release` as an absolute `releaseDir`. The loader uses the first of:
+`src/lib.ts` opens the Rust library with `loadLibrary` from [@flowscripter/bun-ffi-loader](https://github.com/flowscripter/bun-ffi-loader), passing the `ffiLibBaseUri` and `version` from `package.json` and this package's own `target/release` as `releaseDir`, with `verifySha256: true`. The loader uses the first of a local release build in `target/release`, the installed copy in `~/.flowscripter/lib/<libName>/<version>/`, or a download from `ffiLibBaseUri`, checked against the `<asset>.shasum` the release workflow publishes. The release workflow keeps `ffiLibBaseUri` pointing at each release's assets.
 
-1. a local release build in `target/release` inside this package (never the working directory)
-2. the installed copy in `~/.flowscripter/lib/<libName>/<version>/`
-3. a download from `ffiLibBaseUri` into `~/.flowscripter/lib/<libName>/<version>/`
+### Third-Party Sources
 
-If none works it throws a `LibraryNotFoundError` listing the candidates it tried. The release workflow updates `ffiLibBaseUri` to point at the release assets, so each release downloads its own native library. After a download the loader removes this library's other version folders and any older unversioned copy in `~/.flowscripter/lib`, as a best effort.
-
-The Rust library exports `version()`, which returns its crate version (`CARGO_PKG_VERSION`) as a static NUL-terminated string. The release workflow keeps the crate and package versions in step, and the loader calls `version()` on an installed copy and throws an error naming both versions if it differs from the package version. The local `target/release` build is not checked.
-
-`src/lib.ts` also sets `verifySha256: true`, so the downloaded library is verified. The release workflow publishes a `<asset>.shasum` (sha256) next to each native library asset. A download is checked against it before it is installed, and its digest is stored beside the installed copy as a `.shasum` file. After that check the loader writes a `.verified` stamp with the file's size, mtime and inode, and later starts only compare the file with the stamp; the installed copy is hashed again only when the stamp is missing or differs. If that check fails, the library is downloaded again once, and if that download also fails verification the loader throws instead of loading an unverified file. The stamp catches re-installs, partial writes and corruption, not a deliberate edit that restores the mtime. The local `target/release` build is not verified.
+`third-party/versions.toml` pins the version, URL and SHA-256 of the MediaInfoLib, ZenLib and zlib source archives. `build.rs` downloads them with `curl`, fails if a checksum differs, and compiles the files listed in `third-party/sources.txt` (taken from MediaInfoLib's and ZenLib's CMake builds without libcurl, libmms, Graphviz or JNI) and zlib. Building therefore needs network access. To update a library, change its `version` and `sha256`. See [ADR 0001](design/adr/0001-fetch-pinned-libmediainfo-sources.md).
 
 ### API
 
-Link to auto-generated API docs:
-
-[API Documentation](https://flowscripter.github.io/template-bun-rust-library/index.html)
+[API Documentation](https://flowscripter.github.io/io-plugin-mediainfo-native/index.html)
 
 ## Design Records
 
@@ -95,4 +97,4 @@ Link to auto-generated API docs:
 
 ## License
 
-MIT © Flowscripter
+MIT © Flowscripter. The MediaInfoLib compiled into the native library is BSD-2-Clause, and ZenLib and zlib are Zlib-licensed.

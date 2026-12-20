@@ -1,9 +1,0 @@
-# Upstream sources with Latin-1 bytes, which UTF-8 diff tools can't read.
-vendor/MediaInfoLib/Source/MediaInfo/Multiple/File_Rm.cpp -diff
-vendor/MediaInfoLib/Source/MediaInfo/Text/File_Eia608.cpp -diff
-vendor/MediaInfoLib/Source/ThirdParty/aes-gladman/aes.txt -diff
-vendor/ZenLib/Source/ZenLib/HTTP_Client/HTTPClientCommon.h -diff
-vendor/ZenLib/Source/ZenLib/MemoryDebug.cpp -diff
-vendor/ZenLib/Source/ZenLib/MemoryDebug.h -diff
-# Vendored upstream code is collapsed in GitHub diffs.
-vendor/** linguist-vendored linguist-generated

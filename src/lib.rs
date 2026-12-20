@@ -1,7 +1,7 @@
 //! # io-plugin-mediainfo-native
 //!
-//! `flowscripter_io_plugin_mediainfo_native` links a libmediainfo built from the vendored
-//! MediaInfoLib and ZenLib sources and exposes its buffer API to Bun FFI. The caller pushes
+//! `flowscripter_io_plugin_mediainfo_native` links a libmediainfo built from the MediaInfoLib,
+//! ZenLib and zlib sources listed in `third-party/versions.toml` and exposes its buffer API to Bun FFI. The caller pushes
 //! bytes with [`mediainfo_open_buffer_continue`], asks where to read next with
 //! [`mediainfo_open_buffer_continue_goto_get`] and reads the report with [`mediainfo_inform`].
 //! Strings are UTF-8.
@@ -9,9 +9,6 @@
 use std::ffi::{c_char, c_void};
 use std::ptr;
 use std::sync::Once;
-
-// MediaInfoLib calls zlib; referencing the crate keeps its static library on the link line.
-use libz_sys as _;
 
 extern "C" {
     fn MediaInfoA_New() -> *mut c_void;

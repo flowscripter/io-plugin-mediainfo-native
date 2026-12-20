@@ -12,7 +12,7 @@
 ## Key Features
 
 - `mediainfo --location <location>` prints the same JSON as `mediainfo --Output=JSON <file>` from the MediaInfo CLI of the same libmediainfo version, pretty-printed through the printer service. No `mediainfo` binary is needed.
-- libmediainfo (MediaInfoLib 26.01 and ZenLib 0.4.41) is compiled from vendored sources into this package's Rust library, with zlib, and shipped like any other flowscripter native library.
+- libmediainfo (MediaInfoLib 26.01 and ZenLib 0.4.41) and zlib 1.4 are compiled from pinned upstream source archives into this package's Rust library, and shipped like any other flowscripter native library.
 - libmediainfo is driven through its buffer API (`Open_Buffer_Init`, `Open_Buffer_Continue`, `Open_Buffer_Continue_GoTo_Get`), so only the ranges it asks for are read. A file with its index at the end, such as most MP4s, costs a few reads rather than the whole file.
 - At debug level the command prints each read, each seek libmediainfo asks for and each change in its status bits.
 
@@ -74,7 +74,7 @@ Generate HTML API Documentation:
 
 `bunx typedoc index.ts`
 
-The media samples in `tests/fixtures/media` were made with ffmpeg, and each `<sample>.json` next to them is `mediainfo --Output=JSON <sample>` from the MediaInfo 26.01 CLI. When the vendored libmediainfo is updated, regenerate them with the matching CLI version. If a `mediainfo` CLI of the vendored version is on `PATH`, the tests also compare against it directly.
+The media samples in `tests/fixtures/media` were made with ffmpeg, and each `<sample>.json` next to them is `mediainfo --Output=JSON <sample>` from the MediaInfo 26.01 CLI. When the pinned libmediainfo is updated, regenerate them with the matching CLI version. If a `mediainfo` CLI of the pinned version is on `PATH`, the tests also compare against it directly.
 
 ## Documentation
 
@@ -82,9 +82,9 @@ The media samples in `tests/fixtures/media` were made with ffmpeg, and each `<sa
 
 `src/lib.ts` opens the Rust library with `loadLibrary` from [@flowscripter/bun-ffi-loader](https://github.com/flowscripter/bun-ffi-loader), passing the `ffiLibBaseUri` and `version` from `package.json` and this package's own `target/release` as `releaseDir`, with `verifySha256: true`. The loader uses the first of a local release build in `target/release`, the installed copy in `~/.flowscripter/lib/<libName>/<version>/`, or a download from `ffiLibBaseUri`, checked against the `<asset>.shasum` the release workflow publishes. The release workflow keeps `ffiLibBaseUri` pointing at each release's assets.
 
-### Vendored Sources
+### Third-Party Sources
 
-`vendor/` holds the unmodified MediaInfoLib and ZenLib sources that `build.rs` compiles, and `vendor/sources.txt` lists the files it compiles, taken from MediaInfoLib's and ZenLib's CMake builds without libcurl, libmms, Graphviz or JNI. See [ADR 0001](design/adr/0001-vendor-libmediainfo-sources.md).
+`third-party/versions.toml` pins the version, URL and SHA-256 of the MediaInfoLib, ZenLib and zlib source archives. `build.rs` downloads them with `curl`, fails if a checksum differs, and compiles the files listed in `third-party/sources.txt` (taken from MediaInfoLib's and ZenLib's CMake builds without libcurl, libmms, Graphviz or JNI) and zlib. Building therefore needs network access. To update a library, change its `version` and `sha256`. See [ADR 0001](design/adr/0001-fetch-pinned-libmediainfo-sources.md).
 
 ### API
 
@@ -97,4 +97,4 @@ The media samples in `tests/fixtures/media` were made with ffmpeg, and each `<sa
 
 ## License
 
-MIT © Flowscripter. The vendored MediaInfoLib is BSD-2-Clause (`vendor/MediaInfoLib/LICENSE`) and ZenLib is Zlib-licensed (`vendor/ZenLib/License.txt`).
+MIT © Flowscripter. The MediaInfoLib compiled into the native library is BSD-2-Clause, and ZenLib and zlib are Zlib-licensed.

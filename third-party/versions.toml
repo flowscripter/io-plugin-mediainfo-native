@@ -1,0 +1,21 @@
+# Upstream source archives that build.rs downloads, checks and compiles into the cdylib.
+# To update a library, change its version and set sha256 to the SHA-256 of the new archive.
+# `{version}` in url and root is replaced with the version.
+
+[MediaInfoLib]
+version = "26.01"
+url = "https://mediaarea.net/download/source/libmediainfo/{version}/libmediainfo_{version}.tar.gz"
+sha256 = "9c31d45a10932bd8f19395bb165758913cc86de8445e6828bef85413d8cbc356"
+root = "MediaInfoLib"
+
+[ZenLib]
+version = "0.4.41"
+url = "https://mediaarea.net/download/source/libzen/{version}/libzen_{version}.tar.gz"
+sha256 = "aad6c25bffcc695828e4d36700243a19a0d9503fbe57d38a2fbfa302fb34df2f"
+root = "ZenLib"
+
+[zlib]
+version = "1.4"
+url = "https://github.com/madler/zlib/releases/download/v{version}/zlib-{version}.tar.gz"
+sha256 = "02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584"
+root = "zlib-{version}"

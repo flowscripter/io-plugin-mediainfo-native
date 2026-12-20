@@ -11,8 +11,9 @@ exclude = [".github/", "tests/fixtures/"]
 [lib]
 crate-type = ["cdylib", "lib"]
 
-[dependencies]
-libz-sys = { version = "1", default-features = false, features = ["static", "libc"] }
-
 [build-dependencies]
 cc = { version = "1", features = ["parallel"] }
+flate2 = "1"
+sha2 = "0.11"
+tar = "0.4"
+toml = "1"

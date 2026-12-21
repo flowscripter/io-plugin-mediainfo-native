@@ -38,7 +38,7 @@ import { analyse, toFileSource } from "@flowscripter/io-plugin-mediainfo-native"
 const report = await analyse(await toFileSource("./video.mp4"));
 ```
 
-`analyse` takes any `RangeSource` (a size and a `readRange(start, end)`), so it can read from any random-access source.
+[`analyse`](https://flowscripter.github.io/io-plugin-mediainfo-native/functions/analyse.html) takes any [`RangeSource`](https://flowscripter.github.io/io-plugin-mediainfo-native/interfaces/RangeSource.html) (a size and a `readRange(start, end)`), so it can read from any random-access source.
 
 ## Development
 
@@ -80,11 +80,11 @@ The media samples in `tests/fixtures/media` were made with ffmpeg, and each `<sa
 
 ### Native Library Loading
 
-`src/lib.ts` opens the Rust library with `loadLibrary` from [@flowscripter/bun-ffi-loader](https://github.com/flowscripter/bun-ffi-loader), passing the `ffiLibBaseUri` and `version` from `package.json` and this package's own `target/release` as `releaseDir`, with `verifySha256: true`. The loader uses the first of a local release build in `target/release`, the installed copy in `~/.flowscripter/lib/<libName>/<version>/`, or a download from `ffiLibBaseUri`, checked against the `<asset>.shasum` the release workflow publishes. The release workflow keeps `ffiLibBaseUri` pointing at each release's assets.
+`src/lib.ts` opens the Rust library with [`loadLibrary`](https://flowscripter.github.io/bun-ffi-loader/variables/loadLibrary.html) from [@flowscripter/bun-ffi-loader](https://github.com/flowscripter/bun-ffi-loader), passing the `ffiLibBaseUri` and [`version`](https://docs.rs/flowscripter_io_plugin_mediainfo_native/latest/flowscripter_io_plugin_mediainfo_native/fn.version.html) from `package.json` and this package's own `target/release` as `releaseDir`, with `verifySha256: true`. The loader uses the first of a local release build in `target/release`, the installed copy in `~/.flowscripter/lib/<libName>/<version>/`, or a download from `ffiLibBaseUri`, checked against the `<asset>.shasum` the release workflow publishes. The release workflow keeps `ffiLibBaseUri` pointing at each release's assets.
 
 ### Third-Party Sources
 
-`third-party/versions.toml` pins the version, URL and SHA-256 of the MediaInfoLib, ZenLib and zlib source archives. `build.rs` downloads them with `curl`, fails if a checksum differs, and compiles the files listed in `third-party/sources.txt` (taken from MediaInfoLib's and ZenLib's CMake builds without libcurl, libmms, Graphviz or JNI) and zlib. Building therefore needs network access. To update a library, change its `version` and `sha256`. See [ADR 0001](design/adr/0001-fetch-pinned-libmediainfo-sources.md).
+`third-party/versions.toml` pins the version, URL and SHA-256 of the MediaInfoLib, ZenLib and zlib source archives. `build.rs` downloads them with `curl`, fails if a checksum differs, and compiles the files listed in `third-party/sources.txt` (taken from MediaInfoLib's and ZenLib's CMake builds without libcurl, libmms, Graphviz or JNI) and zlib. Building therefore needs network access. To update a library, change its [`version`](https://docs.rs/flowscripter_io_plugin_mediainfo_native/latest/flowscripter_io_plugin_mediainfo_native/fn.version.html) and `sha256`. See [ADR 0001](design/adr/0001-fetch-pinned-libmediainfo-sources.md).
 
 ### API
 

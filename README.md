@@ -38,7 +38,7 @@ import { analyse, toFileSource } from "@flowscripter/io-plugin-mediainfo-native"
 const report = await analyse(await toFileSource("./video.mp4"));
 ```
 
-`analyse` takes any `RangeSource` (a size and a `readRange(start, end)`), so it can read from any random-access source.
+[`analyse`](https://flowscripter.github.io/io-plugin-mediainfo-native/functions/analyse.html) takes any [`RangeSource`](https://flowscripter.github.io/io-plugin-mediainfo-native/interfaces/RangeSource.html) (a size and a `readRange(start, end)`), so it can read from any random-access source.
 
 ## Development
 
@@ -80,7 +80,9 @@ The media samples in `tests/fixtures/media` were made with ffmpeg, and each `<sa
 
 ### Native Library Loading
 
-`src/lib.ts` opens the Rust library with `loadLibrary` from [@flowscripter/bun-ffi-loader](https://github.com/flowscripter/bun-ffi-loader), passing the `ffiLibBaseUri` and `version` from `package.json` and this package's own `target/release` as `releaseDir`, with `verifySha256: true`. The loader uses the first of a local release build in `target/release`, the installed copy in `~/.flowscripter/lib/<libName>/<version>/`, or a download from `ffiLibBaseUri`, checked against the `<asset>.shasum` the release workflow publishes. The release workflow keeps `ffiLibBaseUri` pointing at each release's assets.
+<!-- api-doc-links: ignore version -->
+
+`src/lib.ts` opens the Rust library with [`loadLibrary`](https://flowscripter.github.io/bun-ffi-loader/variables/loadLibrary.html) from [@flowscripter/bun-ffi-loader](https://github.com/flowscripter/bun-ffi-loader), passing the `ffiLibBaseUri` and `version` from `package.json` and this package's own `target/release` as `releaseDir`, with `verifySha256: true`. The loader uses the first of a local release build in `target/release`, the installed copy in `~/.flowscripter/lib/<libName>/<version>/`, or a download from `ffiLibBaseUri`, checked against the `<asset>.shasum` the release workflow publishes. The release workflow keeps `ffiLibBaseUri` pointing at each release's assets.
 
 ### Third-Party Sources
 

@@ -13,6 +13,8 @@ crate-type = ["cdylib", "lib"]
 
 [build-dependencies]
 cc = { version = "1", features = ["parallel"] }
+# jobserver 0.1.33+ pulls in getrandom, whose cfg predicates the release tooling (semantic-release-rust) cannot parse
+jobserver = "=0.1.32"
 flate2 = "1"
 sha2 = "0.11"
 tar = "0.4"

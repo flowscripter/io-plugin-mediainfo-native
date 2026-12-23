@@ -42,18 +42,18 @@
     "build": "tsc -p tsconfig.build.json"
   },
   "dependencies": {
-    "@flowscripter/bun-ffi-loader": "^1.4.0"
+    "@flowscripter/bun-ffi-loader": "^1.4.3"
   },
   "devDependencies": {
-    "@flowscripter/dynamic-cli-framework": "^12.4.0",
-    "@flowscripter/dynamic-cli-framework-api": "^5.2.3",
-    "@types/bun": "^1.4.5",
-    "oxfmt": "0.79.0",
-    "oxlint": "1.94.0"
+    "@flowscripter/dynamic-cli-framework": "^12.8.1",
+    "@flowscripter/dynamic-cli-framework-api": "^5.4.1",
+    "@types/bun": "^1.5.0",
+    "oxfmt": "0.84.0",
+    "oxlint": "1.99.0"
   },
   "peerDependencies": {
     "@flowscripter/dynamic-cli-framework-api": "*",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "dynamic-cli-framework": {
     "extensionPoints": [

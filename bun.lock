@@ -8,7 +8,7 @@
         "@flowscripter/bun-ffi-loader": "^1.4.3",
       },
       "devDependencies": {
-        "@flowscripter/dynamic-cli-framework": "^12.8.1",
+        "@flowscripter/dynamic-cli-framework": "^12.8.2",
         "@flowscripter/dynamic-cli-framework-api": "^5.4.1",
         "@types/bun": "^1.5.0",
         "oxfmt": "0.84.0",
@@ -23,7 +23,7 @@
   "packages": {
     "@flowscripter/bun-ffi-loader": ["@flowscripter/bun-ffi-loader@1.4.3", "", { "peerDependencies": { "typescript": "^7.1.2" } }, "sha512-PCQQu4mJRuwI5697vI8LRezLsIOca+AxvHmbhnrV6fWYSTnROWK34Ee/qjEiBJSAlVifkdj9+sqiOQKnTNEWwg=="],
 
-    "@flowscripter/dynamic-cli-framework": ["@flowscripter/dynamic-cli-framework@12.8.1", "", { "dependencies": { "@flowscripter/dynamic-cli-framework-api": "^5.4.0", "@flowscripter/dynamic-plugin-framework": "^2.4.0", "emphasize": "^7.0.0", "fastest-levenshtein": "^1.0.16", "figlet": "^1.13.0", "highlight.js": "^11.13.0", "prettier": "^3.10.3", "semver": "^7.8.6", "supports-color": "^11.0.0", "supports-terminal-graphics": "^0.1.0" }, "peerDependencies": { "@decimalturn/toml-patch": "^3.3.1", "typescript": "^7.1.2", "yaml": "^2.9.1" }, "optionalPeers": ["@decimalturn/toml-patch", "yaml"] }, "sha512-reTP5cyjorEUfKG1phbOaXgZV6eguT1sUbiGNHPrsLvidWCuyUCTCpz+tKDkKcvOSJbJdCK31T4OFkHqxDmocg=="],
+    "@flowscripter/dynamic-cli-framework": ["@flowscripter/dynamic-cli-framework@12.8.2", "", { "dependencies": { "@flowscripter/dynamic-cli-framework-api": "^5.4.0", "@flowscripter/dynamic-plugin-framework": "^2.4.0", "emphasize": "^7.0.0", "fastest-levenshtein": "^1.0.16", "figlet": "^1.13.0", "highlight.js": "^11.13.0", "prettier": "^3.10.3", "semver": "^7.8.6", "supports-color": "^11.0.0", "supports-terminal-graphics": "^0.1.0" }, "peerDependencies": { "@decimalturn/toml-patch": "^3.3.1", "typescript": "^7.1.2", "yaml": "^2.9.1" }, "optionalPeers": ["@decimalturn/toml-patch", "yaml"] }, "sha512-BxYb6NbNqMN/7MBRCI5rwDnIw5nx+2QZJSrkQO/ZC075a2Tf0M5TbhkONHgelHKY4YdgsYeY1zM1g/NqSGSj4w=="],
 
     "@flowscripter/dynamic-cli-framework-api": ["@flowscripter/dynamic-cli-framework-api@5.4.1", "", { "peerDependencies": { "highlight.js": "^11.12.0", "prettier": "^3.10.3", "typescript": "^7.1.2" }, "optionalPeers": ["highlight.js", "prettier"] }, "sha512-aJykyFIjtGKAwcFLiiKEqynmNnRV3fbXo6ff8zD2WEw6cCVea+fdpWWSnsI5DNU5ZbwPrqC8ImM6W5VQ8Bh4dQ=="],
 

@@ -45,7 +45,7 @@
     "@flowscripter/bun-ffi-loader": "^1.4.3"
   },
   "devDependencies": {
-    "@flowscripter/dynamic-cli-framework": "^12.8.1",
+    "@flowscripter/dynamic-cli-framework": "^12.8.2",
     "@flowscripter/dynamic-cli-framework-api": "^5.4.1",
     "@types/bun": "^1.5.0",
     "oxfmt": "0.84.0",

@@ -38,7 +38,10 @@ const {
   {
     baseUri: packageJson.ffiLibBaseUri,
     releaseDir: path.join(import.meta.dir, "..", "target", "release"),
-    verifySha256: true,
+    verifyProvenance: {
+      repository: "flowscripter/io-plugin-mediainfo-native",
+      workflow: "flowscripter/.github/.github/workflows/release-bun-rust-library.yml",
+    },
     version: packageJson.version,
   },
 );
